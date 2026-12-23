@@ -317,8 +317,8 @@ h3 { font-size: 1.35rem; }
 @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--r)); } }
 
 /* Reveal */
-.reveal { opacity: 0; transform: translateY(30px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
-.reveal.in { opacity: 1; transform: none; }
+.js .reveal { opacity: 0; transform: translateY(30px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+.js .reveal.in { opacity: 1; transform: none; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 980px) {
@@ -354,6 +354,22 @@ h3 { font-size: 1.35rem; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal { opacity: 1; transform: none; }
+  .js .reveal { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- SEO content blocks ---------- */
+.h1-pre { display: block; font: 700 clamp(1rem, 2vw, 1.25rem)/1.4 var(--f-body); color: #ffe2b8; letter-spacing: .02em; margin-bottom: .4rem; text-shadow: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.about-en { background: #fff; }
+.about-en p { font-size: 1.1rem; color: #3d2a20; }
+.faq { background: var(--cream); padding-top: 0; }
+.about-en + .faq { padding-top: clamp(4.5rem, 10vw, 7.5rem); }
+.faq-list { display: grid; gap: .9rem; margin-top: 2rem; }
+.faq details { background: #fff; border: 1px solid #f0d9b5; border-radius: 14px; padding: 1rem 1.3rem; box-shadow: 0 8px 24px -18px rgba(90,14,14,.5); }
+.faq summary { cursor: pointer; font-weight: 700; color: var(--maroon); list-style: none; position: relative; padding-right: 2rem; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { position: absolute; right: 0; top: 0; content: "+"; color: var(--saffron); font-size: 1.4rem; line-height: 1; transition: transform .3s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin-top: .6rem; color: var(--muted); }
+.foot-links { margin: .4rem 0; font-size: .9rem; }
