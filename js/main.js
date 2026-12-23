@@ -301,7 +301,7 @@
       document.fonts.load('700 40px "Mukta"'),
       document.fonts.load('400 40px "Mukta"')
     ]).catch(() => {});
-    const [logo, face] = await Promise.all([loadImg("assets/logo.webp"), loadImg("assets/manish-bhaiya.webp")]);
+    const [logo, face] = await Promise.all([loadImg("assets/logo.webp"), loadImg("assets/manish-bhaiya-face.webp")]);
     return (assets = { logo, face });
   }
 
@@ -377,7 +377,7 @@
     const fy = 790, fr = 105;
     if (face) {
       ctx.save(); ctx.beginPath(); ctx.arc(cx, fy, fr, 0, Math.PI * 2); ctx.clip();
-      ctx.drawImage(face, cx - fr * 1.05, fy - fr * 1.0, fr * 2.1, fr * 2.1 * (500 / 405)); ctx.restore();
+      ctx.drawImage(face, cx - fr, fy - fr, fr * 2, fr * 2); ctx.restore();
       ctx.beginPath(); ctx.arc(cx, fy, fr + 4, 0, Math.PI * 2); ctx.strokeStyle = "#f7c548"; ctx.lineWidth = 7; ctx.stroke();
     }
 
@@ -444,5 +444,81 @@
         }
       } catch (_) { /* cancelled */ }
     });
+  }
+
+  /* ---------- Gallery filters ---------- */
+  const gGrid = $("#gGrid");
+  if (gGrid) {
+    const chips = $$(".chip");
+    chips.forEach(chip => chip.addEventListener("click", () => {
+      const f = chip.dataset.filter;
+      chips.forEach(c => c.setAttribute("aria-pressed", c === chip));
+      $$(".g-item", gGrid).forEach(it => {
+        const show = f === "all" || it.dataset.cat === f;
+        it.classList.toggle("hide", !show);
+        it.classList.remove("pop");
+        if (show && !reduceMotion) { void it.offsetWidth; it.classList.add("pop"); }
+      });
+    }));
+  }
+
+  /* ---------- Lightbox (gallery + posters) ---------- */
+  const lb = $("#lightbox");
+  if (lb) {
+    const lbImg = $("#lbImg"), lbTitle = $("#lbTitle"), lbSub = $("#lbSub"), lbCount = $("#lbCount");
+    let list = [], idx = 0, lastFocus = null;
+    const visible = group => group === "poster"
+      ? $$("#posters .p-img")
+      : $$(".g-item", gGrid).filter(el => !el.classList.contains("hide"));
+    const show = i => {
+      idx = (i + list.length) % list.length;
+      const el = list[idx];
+      lbImg.classList.add("loading");
+      lbImg.onload = () => lbImg.classList.remove("loading");
+      lbImg.src = el.getAttribute("href");
+      lbImg.alt = $("img", el).alt;
+      lbTitle.textContent = el.dataset.title || "";
+      lbSub.textContent = el.dataset.sub || "";
+      lbCount.textContent = (idx + 1) + " / " + list.length;
+      // preload neighbours
+      [idx + 1, idx - 1].forEach(n => { const nb = list[(n + list.length) % list.length]; if (nb) new Image().src = nb.getAttribute("href"); });
+    };
+    const open = (el, group) => {
+      list = visible(group); lastFocus = el;
+      lb.hidden = false; document.body.classList.add("menu-open");
+      show(list.indexOf(el));
+      $("#lbClose").focus();
+    };
+    const close = () => {
+      lb.hidden = true; document.body.classList.remove("menu-open");
+      lbImg.removeAttribute("src");
+      lastFocus?.focus();
+    };
+    const bind = (sel, group) => $$(sel).forEach(el => el.addEventListener("click", e => { e.preventDefault(); open(el, group); }));
+    bind(".g-item", "gallery");
+    bind("#posters .p-img", "poster");
+    $("#lbClose").addEventListener("click", close);
+    $("#lbPrev").addEventListener("click", () => show(idx - 1));
+    $("#lbNext").addEventListener("click", () => show(idx + 1));
+    lb.addEventListener("click", e => { if (e.target === lb || e.target.classList.contains("lb-fig")) close(); });
+    addEventListener("keydown", e => {
+      if (lb.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowRight") show(idx + 1);
+      else if (e.key === "ArrowLeft") show(idx - 1);
+      else if (e.key === "Tab") { // keep focus inside the viewer
+        const f = $$(".lb-btn", lb), first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    // swipe on touch screens
+    let sx = 0, sy = 0;
+    lb.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    lb.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(idx + (dx < 0 ? 1 : -1));
+      else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) close();
+    }, { passive: true });
   }
 })();
