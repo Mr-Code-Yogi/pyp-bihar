@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>document.documentElement.classList.add("js")</script>
   <title>PYP Bihar – प्रांतीय युवा प्रकोष्ठ, बिहार | AWGP Shantikunj</title>
   <meta name="description" content="PYP Bihar (प्रांतीय युवा प्रकोष्ठ, बिहार) – AWGP शांतिकुंज, हरिद्वार से प्रेरित युवा प्रकोष्ठ। 1995 में मनीष कुमार (मनीष भैया) द्वारा स्थापित; नशा मुक्ति, बाल संस्कारशाला, युवा सशक्तीकरण से 4 लाख युवाओं तक।" />
@@ -11,6 +11,8 @@
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <link rel="canonical" href="https://pypbihar.mrcodeyogi.in/" />
   <meta name="theme-color" content="#5a0e0e" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="geo.region" content="IN-BR" />
   <meta name="geo.placename" content="Bihar, India" />
 
@@ -150,7 +152,7 @@
       <a href="#faq">प्रश्न</a>
     </nav>
     <button class="btn-share-sm" data-share>साझा करें</button>
-    <button class="burger" id="burger" aria-label="मेनू खोलें"><span></span><span></span></button>
+    <button class="burger" id="burger" aria-label="मेनू खोलें" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
   </header>
 
   <main id="top">
@@ -381,9 +383,9 @@
           <p class="reveal">अपने नाम के साथ एक सुंदर शुभकामना कार्ड तैयार करें और इसे WhatsApp स्टेटस या अपने ग्रुप में साझा करें।</p>
           <form class="gen-form reveal" id="genForm" autocomplete="off">
             <label for="nameIn">आपका नाम</label>
-            <input id="nameIn" maxlength="32" placeholder="जैसे – राहुल कुमार" required />
+            <input id="nameIn" maxlength="32" placeholder="जैसे – राहुल कुमार" autocomplete="name" enterkeyhint="next" required />
             <label for="placeIn">स्थान / ज़िला <small>(वैकल्पिक)</small></label>
-            <input id="placeIn" maxlength="28" placeholder="जैसे – पटना" />
+            <input id="placeIn" maxlength="28" placeholder="जैसे – पटना" autocomplete="address-level2" enterkeyhint="done" />
             <button type="submit" class="btn btn-gold">✨ कार्ड बनाएँ</button>
           </form>
           <div class="gen-actions" id="genActions" hidden>

@@ -19,13 +19,17 @@
     fillTimeline();
   };
   addEventListener("scroll", onScroll, { passive: true });
-  burger.addEventListener("click", () => {
-    burger.classList.toggle("open");
-    links.classList.toggle("open");
-  });
-  $$("a", links).forEach(a => a.addEventListener("click", () => {
-    burger.classList.remove("open"); links.classList.remove("open");
-  }));
+  const setMenu = open => {
+    burger.classList.toggle("open", open);
+    links.classList.toggle("open", open);
+    document.body.classList.toggle("menu-open", open);
+    burger.setAttribute("aria-expanded", open);
+    burger.setAttribute("aria-label", open ? "मेनू बंद करें" : "मेनू खोलें");
+  };
+  burger.addEventListener("click", () => setMenu(!links.classList.contains("open")));
+  $$("a", links).forEach(a => a.addEventListener("click", () => setMenu(false)));
+  addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+  matchMedia("(min-width: 1000px)").addEventListener("change", e => { if (e.matches) setMenu(false); });
 
   /* ---------- Toast ---------- */
   const toast = msg => {
