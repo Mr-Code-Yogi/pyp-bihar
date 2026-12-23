@@ -29,7 +29,7 @@
   burger.addEventListener("click", () => setMenu(!links.classList.contains("open")));
   $$("a", links).forEach(a => a.addEventListener("click", () => setMenu(false)));
   addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
-  matchMedia("(min-width: 1000px)").addEventListener("change", e => { if (e.matches) setMenu(false); });
+  matchMedia("(min-width: 1200px)").addEventListener("change", e => { if (e.matches) setMenu(false); });
 
   /* ---------- Toast ---------- */
   const toast = msg => {
@@ -520,5 +520,101 @@
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(idx + (dx < 0 ? 1 : -1));
       else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) close();
     }, { passive: true });
+  }
+
+  /* ---------- Sunday seminar: next session countdown + calendar ---------- */
+  const SESSIONS = [
+    { key: "morning", label: "प्रातः सत्र", start: 8 * 60, end: 10 * 60, time: "सुबह 8:00 – 10:00" },
+    { key: "evening", label: "सायं सत्र", start: 16 * 60, end: 18 * 60, time: "शाम 4:00 – 6:00" }
+  ];
+  const IST = 330 * 60000;                                   // UTC+5:30
+  const VENUE = "Gayatri Shaktipeeth, Housing Board Colony, Kankarbagh, Patrakar Nagar, Patna, Bihar 800020";
+  const istNow = () => new Date(Date.now() + IST);           // read with getUTC*()
+  // UTC timestamp of a given IST day (yyyy, m, d) + minutes
+  const istToUtc = (y, m, d, min) => Date.UTC(y, m, d, 0, min) - IST;
+
+  function nextSessions() {
+    const n = istNow(), out = [];
+    for (let add = 0; add <= 7 && out.length < 2; add++) {
+      const d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + add));
+      if (d.getUTCDay() !== 0) continue;                     // Sunday only
+      SESSIONS.forEach(s => {
+        const st = istToUtc(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), s.start);
+        const en = istToUtc(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), s.end);
+        if (en > Date.now()) out.push({ ...s, st, en });
+      });
+    }
+    return out;
+  }
+
+  const nextLive = $("#nextLive");
+  if (nextLive) {
+    const dateFmt = new Intl.DateTimeFormat("hi-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
+    const pad = v => String(v).padStart(2, "0");
+    const tickNext = () => {
+      const s = nextSessions()[0];
+      if (!s) return;
+      const now = Date.now();
+      if (now >= s.st) {
+        nextLive.classList.add("live");
+        $("#nextLabel").textContent = "अभी चल रहा है:";
+        $("#nextWhen").textContent = s.label + " (" + s.time + ")";
+        $("#nextCd").textContent = "गायत्री शक्तिपीठ, कंकड़बाग";
+      } else {
+        nextLive.classList.remove("live");
+        let t = Math.floor((s.st - now) / 1000);
+        const d = Math.floor(t / 86400); t -= d * 86400;
+        const h = Math.floor(t / 3600); t -= h * 3600;
+        const m = Math.floor(t / 60), sec = t - m * 60;
+        $("#nextLabel").textContent = "अगला सत्र:";
+        $("#nextWhen").textContent = dateFmt.format(s.st) + ", " + s.time;
+        $("#nextCd").textContent = (d ? d + " दिन " : "") + pad(h) + ":" + pad(m) + ":" + pad(sec);
+      }
+    };
+    tickNext(); setInterval(tickNext, 1000);
+
+    // Google Calendar links (weekly, every Sunday)
+    const gcalStamp = ms => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const firstOf = key => nextSessions().concat(
+      // fallback: compute from next week if today's sessions are done
+      []).find(s => s.key === key) || nextSessions()[0];
+    $$(".s-cal").forEach(a => {
+      const s = firstOf(a.dataset.cal);
+      if (!s) return;
+      const q = new URLSearchParams({
+        action: "TEMPLATE",
+        text: "संडे मोटिवेशनल सेमिनार – PYP Bihar (" + s.label + ")",
+        dates: gcalStamp(s.st) + "/" + gcalStamp(s.en),
+        recur: "RRULE:FREQ=WEEKLY;BYDAY=SU",
+        location: VENUE,
+        details: "प्रांतीय युवा प्रकोष्ठ, बिहार – हर रविवार " + s.time + "\nhttps://pypbihar.mrcodeyogi.in/#sunday-seminar"
+      });
+      a.href = "https://calendar.google.com/calendar/render?" + q.toString();
+    });
+
+    // .ics with both weekly sessions (iPhone / Outlook)
+    $("#icsBtn")?.addEventListener("click", () => {
+      const stamp = ms => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+      const ss = SESSIONS.map(k => firstOf(k.key)).filter(Boolean);
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//pypbihar.mrcodeyogi.in//Sunday Seminar//HI", "CALSCALE:GREGORIAN"];
+      ss.forEach(s => lines.push(
+        "BEGIN:VEVENT",
+        "UID:pyp-sunday-" + s.key + "@pypbihar.mrcodeyogi.in",
+        "DTSTAMP:" + stamp(Date.now()),
+        "DTSTART:" + stamp(s.st),
+        "DTEND:" + stamp(s.en),
+        "RRULE:FREQ=WEEKLY;BYDAY=SU",
+        "SUMMARY:संडे मोटिवेशनल सेमिनार – PYP Bihar (" + s.label + ")",
+        "LOCATION:" + VENUE.replace(/,/g, "\\,"),
+        "URL:https://pypbihar.mrcodeyogi.in/#sunday-seminar",
+        "BEGIN:VALARM", "TRIGGER:-PT60M", "ACTION:DISPLAY", "DESCRIPTION:सेमिनार 1 घंटे में", "END:VALARM",
+        "END:VEVENT"));
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "PYP-Bihar-Sunday-Seminar.ics"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast("📅 कैलेंडर फ़ाइल डाउनलोड हुई – खोलकर जोड़ें");
+    });
   }
 })();
