@@ -754,4 +754,62 @@
       toast(t("icsToast"));
     });
   }
+
+  /* ---------- Distinguished guests: category filter + show more ---------- */
+  const gsGrid = $("#gsGrid");
+  if (gsGrid) {
+    const cards = $$(".gs", gsGrid), chips = $$(".gs-chip"), more = $("#gsToggle");
+    const LIMIT = 8;
+    let cat = "all", open = false;
+    const hi = () => document.documentElement.lang === "hi";
+    const label = () => {
+      const n = cards.filter(c => cat === "all" || c.dataset.cat === cat).length;
+      more.textContent = open ? (hi() ? "कम दिखाएँ" : "Show fewer")
+                              : (hi() ? `सभी ${n} अतिथि देखें` : `Show all ${n} guests`);
+    };
+    const render = (user) => {
+      let i = 0;
+      cards.forEach(c => {
+        const match = cat === "all" || c.dataset.cat === cat;
+        const show = match && (open || i < LIMIT);
+        if (match) i++;
+        c.classList.toggle("is-off", !show);
+        if (show && user) c.classList.add("in");
+      });
+      more.hidden = i <= LIMIT;
+      label();
+    };
+    chips.forEach(b => b.addEventListener("click", () => {
+      cat = b.dataset.f; open = false;
+      chips.forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+      render(true);
+    }));
+    more.addEventListener("click", () => {
+      open = !open; render(true);
+      if (!open) gsGrid.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    });
+    render(); langHooks.push(label);
+  }
+
+  /* ---------- Video hub tabs (WAI-ARIA tabs pattern) ---------- */
+  const vtabs = $$(".vtab");
+  if (vtabs.length) {
+    const select = (tab, focus) => {
+      vtabs.forEach(t => {
+        const on = t === tab;
+        t.classList.toggle("on", on); t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+        $("#" + t.getAttribute("aria-controls")).classList.toggle("on", on);
+      });
+      if (focus) { tab.focus(); tab.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+    };
+    vtabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", e => {
+        const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (k) { e.preventDefault(); select(vtabs[(i + k + vtabs.length) % vtabs.length], true); }
+        else if (e.key === "Home") { e.preventDefault(); select(vtabs[0], true); }
+        else if (e.key === "End") { e.preventDefault(); select(vtabs[vtabs.length - 1], true); }
+      });
+    });
+  }
 })();
