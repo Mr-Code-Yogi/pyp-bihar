@@ -831,3 +831,64 @@ h3 { font-size: 1.25rem; }
 [data-theme="dark"] .preview canvas { box-shadow: 0 20px 50px -20px #000, 0 0 0 3px var(--gold); }
 [data-theme="dark"] .w-day { background: #6b1a14; }
 [data-theme="dark"] a:not([class]) { color: var(--gold); }
+
+/* =========================================================
+   Team (5 representatives) · Distinguished guests · extra socials
+   ========================================================= */
+.team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.team .member:first-child { grid-column: 1 / -1; }
+.member { display: flex; flex-direction: column; align-items: center; }
+.m-watch { margin-top: .45rem; font-size: .78rem; font-weight: 700; color: var(--saffron); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+@media (min-width: 700px) {
+  .team { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .team .member:first-child { grid-column: auto; }
+}
+@media (min-width: 1000px) { .team { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+.live-yt { margin-top: 1.2rem; }
+.live-yt .btn { min-height: 44px; padding: .4rem 1.2rem; font-size: .92rem; }
+
+.guests { background: linear-gradient(180deg, #fff, var(--cream)); }
+.gs-grid { display: grid; gap: .9rem; margin-top: 1.6rem; }
+.gs { display: grid; grid-template-columns: 132px 1fr; gap: .8rem; align-items: start; padding: .7rem; border-radius: 16px; background: #fff; border: 1px solid #f0d9b5; box-shadow: 0 10px 24px -18px rgba(90, 14, 14, .5); }
+.gs-thumb { position: relative; display: block; border-radius: 10px; overflow: hidden; background: #2a0606; aspect-ratio: 16 / 9; }
+.gs-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.gs-play { position: absolute; inset: 0; margin: auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-content: center; padding-left: 3px; background: rgba(255, 0, 0, .88); color: #fff; font-size: .8rem; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+.gs-body { min-width: 0; line-height: 1.35; }
+.gs-name { display: block; font: 400 1.15rem var(--f-display); color: var(--maroon); }
+.gs-role { display: block; font-size: .78rem; font-weight: 700; color: var(--saffron); margin-top: .1rem; }
+.gs-talk { font-size: .88rem; color: var(--ink); margin-top: .35rem; }
+.gs-meta { display: block; font-size: .75rem; color: var(--muted); margin-top: .25rem; }
+.gs-more { display: inline-flex; align-items: center; min-height: 32px; font-size: .8rem; font-weight: 700; color: var(--saffron); text-decoration: none; }
+.invites { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.inv { display: block; padding: .7rem .8rem; border-radius: 12px; text-decoration: none; background: linear-gradient(150deg, #5a0e0e, #2a0606); color: #fbe9d4; line-height: 1.3; min-height: 44px; }
+.inv b { display: block; color: #fff2b8; font-size: .95rem; }
+.inv span { font-size: .78rem; color: #e2c4a6; }
+.gs-note { color: var(--muted); }
+@media (min-width: 700px) {
+  .gs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .invites { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) {
+  .gs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+  .gs { grid-template-columns: 1fr; padding: 0 0 1rem; overflow: hidden; }
+  .gs-thumb { border-radius: 0; }
+  .gs-body { padding: 0 1.1rem; }
+  .gs-play { width: 52px; height: 52px; font-size: 1.1rem; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .gs:hover .gs-thumb img { transform: scale(1.05); }
+  .inv:hover { transform: translateY(-3px); }
+  .m-watch:hover, .gs-more:hover { text-decoration: underline; }
+}
+
+.soc-tg { background: linear-gradient(135deg, #2aabee, #1b7fc1); }
+.soc-wa { background: linear-gradient(135deg, #25d366, #128c4a); }
+.office { margin-top: .8rem; font-size: .92rem; color: var(--maroon); font-weight: 600; }
+@media (min-width: 700px) { .socials { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .socials { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+[data-theme="dark"] .guests { background: linear-gradient(180deg, var(--d-bg2), var(--cream)); }
+[data-theme="dark"] .gs { background: var(--d-surface); border-color: var(--d-line); }
+[data-theme="dark"] .gs-name, [data-theme="dark"] .office { color: var(--d-head); }
+[data-theme="dark"] .inv { background: linear-gradient(150deg, #3a1210, #240a08); border: 1px solid var(--d-line); }
