@@ -4,6 +4,112 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const SITE_URL = "https://pypbihar.mrcodeyogi.in";
+  const root = document.documentElement;
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } }
+  };
+
+  /* ---------- Strings used by scripts (English primary, Hindi secondary) ---------- */
+  const STR = {
+    en: {
+      title: "PYP Bihar – Prantiya Yuva Prakoshth Bihar | प्रांतीय युवा प्रकोष्ठ",
+      menuOpen: "Open menu", menuClose: "Close menu",
+      toDark: "Switch to dark theme", toLight: "Switch to light theme",
+      langToast: "Reading in English", themeDark: "🌙 Dark theme on", themeLight: "☀️ Light theme on",
+      dots: n => "1 dot = 1,000 youths  ·  " + n + " youths",
+      diyaPrompt: "🙏 Tap the diya",
+      diya: ["🪔 Your diya of devotion is lit. Jai Gurudev!", "🙏 Respectful salutations to Manish Bhaiya!", "🔥 May the sadhana of building individuals to build the nation go on.", "🌼 Building youth to build the nation."],
+      share: "🙏 Heartfelt wishes on the 32nd Foundation Day of Prantiya Yuva Prakoshth, Bihar!\nFrom four youths to four lakh – building individuals to build the nation.\nSalutations to respected Manish Bhaiya 🙏\n",
+      cardReady: "✨ Your greeting card is ready!", cardServe: "Open the site from a web server to download",
+      cardShared: "Card downloaded – now share it on WhatsApp 🙏",
+      card: { org: "Prantiya Yuva Prakoshth, Bihar", suf: "nd", day: "Foundation Day", date: "— 22 December 1995 —",
+        m1: "Deep reverence to the penance, struggle", m2: "and resolve of respected Manish Bhaiya 🙏",
+        wish: "With best wishes", you: "Your Name", foot: "Building individuals to build the nation…", font: '"Mukta", sans-serif' },
+      morning: "Morning session", evening: "Evening session",
+      next: "Next session:", live: "Happening now:", liveAt: "Gayatri Shaktipeeth, Kankarbagh",
+      days: d => d + (d === 1 ? " day " : " days "),
+      calTitle: s => "Sunday Motivational Seminar – PYP Bihar (" + s + ")",
+      calDetails: tm => "Prantiya Yuva Prakoshth, Bihar – every Sunday, " + tm,
+      alarm: "Seminar in 1 hour", icsToast: "📅 Calendar file downloaded – open it to add",
+      winter: "winter, Oct–Mar", summer: "summer, Apr–Sep",
+      locale: "en-IN"
+    },
+    hi: {
+      title: "PYP Bihar – प्रांतीय युवा प्रकोष्ठ, बिहार | AWGP शांतिकुंज",
+      menuOpen: "मेनू खोलें", menuClose: "मेनू बंद करें",
+      toDark: "डार्क थीम चालू करें", toLight: "लाइट थीम चालू करें",
+      langToast: "अब हिंदी में पढ़ें", themeDark: "🌙 डार्क थीम चालू", themeLight: "☀️ लाइट थीम चालू",
+      dots: n => "1 बिंदु = 1,000 युवा  ·  " + n + " युवा",
+      diyaPrompt: "🙏 दीये पर क्लिक करें",
+      diya: ["🪔 आपकी श्रद्धा का दीप प्रज्वलित हुआ। जय गुरुदेव!", "🙏 आदरणीय मनीष भैया को सादर नमन!", "🔥 व्यक्ति निर्माण से राष्ट्र निर्माण की साधना निरंतर चलती रहे।", "🌼 राष्ट्र निर्माण के लिए युवा निर्माण।"],
+      share: "🙏 प्रांतीय युवा प्रकोष्ठ, बिहार के 32वें स्थापना दिवस की हार्दिक शुभकामनाएँ!\nचार युवाओं से चार लाख युवाओं तक – व्यक्ति निर्माण से राष्ट्र निर्माण की साधना।\nआदरणीय मनीष भैया को सादर नमन 🙏\n",
+      cardReady: "✨ आपका शुभकामना कार्ड तैयार है!", cardServe: "डाउनलोड के लिए साइट को वेब सर्वर से खोलें",
+      cardShared: "कार्ड डाउनलोड हुआ – अब इसे WhatsApp पर साझा करें 🙏",
+      card: { org: "प्रांतीय युवा प्रकोष्ठ, बिहार", suf: "वाँ", day: "स्थापना दिवस", date: "— 22 दिसंबर 1995 —",
+        m1: "आदरणीय मनीष भैया के तप, संघर्ष एवं संकल्प को", m2: "कोटि-कोटि नमन 🙏",
+        wish: "शुभकामनाओं सहित", you: "आपका नाम", foot: "व्यक्ति निर्माण से राष्ट्र निर्माण की साधना…", font: '"Tiro Devanagari Hindi", serif' },
+      morning: "प्रातः सत्र", evening: "सायं सत्र",
+      next: "अगला सत्र:", live: "अभी चल रहा है:", liveAt: "गायत्री शक्तिपीठ, कंकड़बाग",
+      days: d => d + " दिन ",
+      calTitle: s => "संडे मोटिवेशनल सेमिनार – PYP Bihar (" + s + ")",
+      calDetails: tm => "प्रांतीय युवा प्रकोष्ठ, बिहार – हर रविवार " + tm,
+      alarm: "सेमिनार 1 घंटे में", icsToast: "📅 कैलेंडर फ़ाइल डाउनलोड हुई – खोलकर जोड़ें",
+      winter: "सर्दी, अक्टूबर–मार्च", summer: "गर्मी, अप्रैल–सितंबर",
+      locale: "hi-IN"
+    }
+  };
+  let lang = root.lang === "hi" ? "hi" : "en";
+  const t = k => STR[lang][k];
+  const langHooks = [];          // re-render script-written text after a language switch
+
+  /* ---------- Language switch: English in the HTML, Hindi in data-hi / data-hi-* ---------- */
+  const textEls = $$("[data-hi]");
+  const attrEls = $$("*").filter(el => [...el.attributes].some(a => a.name.startsWith("data-hi-")));
+  function applyLang(l) {
+    lang = l;
+    root.lang = l;
+    textEls.forEach(el => {
+      if (el._en === undefined) el._en = el.innerHTML;
+      el.innerHTML = l === "hi" ? el.dataset.hi : el._en;
+    });
+    attrEls.forEach(el => {
+      el._enA = el._enA || {};
+      [...el.attributes].filter(a => a.name.startsWith("data-hi-")).forEach(a => {
+        const real = a.name.slice(8);
+        if (!(real in el._enA)) el._enA[real] = el.getAttribute(real);
+        el.setAttribute(real, l === "hi" ? a.value : el._enA[real]);
+      });
+    });
+    document.title = t("title");
+    langHooks.forEach(f => f());
+  }
+  if (lang === "hi") applyLang("hi");
+  $("#langBtn")?.addEventListener("click", () => {
+    const l = lang === "hi" ? "en" : "hi";
+    applyLang(l); store.set("pyp-lang", l); toast(t("langToast"));
+  });
+
+  /* ---------- Theme switch (light / dark) ---------- */
+  const themeBtn = $("#themeBtn"), themeMeta = $('meta[name="theme-color"]');
+  const setTheme = (th, save) => {
+    root.dataset.theme = th;
+    themeMeta?.setAttribute("content", th === "dark" ? "#140303" : "#5a0e0e");
+    if (themeBtn) {
+      themeBtn.setAttribute("aria-pressed", th === "dark");
+      themeBtn.setAttribute("aria-label", t(th === "dark" ? "toLight" : "toDark"));
+    }
+    if (save) store.set("pyp-theme", th);
+  };
+  setTheme(root.dataset.theme === "dark" ? "dark" : "light");
+  themeBtn?.addEventListener("click", () => {
+    const th = root.dataset.theme === "dark" ? "light" : "dark";
+    setTheme(th, true); toast(t(th === "dark" ? "themeDark" : "themeLight"));
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", e => {
+    if (!store.get("pyp-theme")) setTheme(e.matches ? "dark" : "light");
+  });
+  langHooks.push(() => setTheme(root.dataset.theme));
 
   /* ---------- Preloader ---------- */
   const hidePre = () => $("#preloader")?.classList.add("done");
@@ -24,19 +130,20 @@
     links.classList.toggle("open", open);
     document.body.classList.toggle("menu-open", open);
     burger.setAttribute("aria-expanded", open);
-    burger.setAttribute("aria-label", open ? "मेनू बंद करें" : "मेनू खोलें");
+    burger.setAttribute("aria-label", t(open ? "menuClose" : "menuOpen"));
   };
+  langHooks.push(() => burger.setAttribute("aria-label", t(links.classList.contains("open") ? "menuClose" : "menuOpen")));
   burger.addEventListener("click", () => setMenu(!links.classList.contains("open")));
   $$("a", links).forEach(a => a.addEventListener("click", () => setMenu(false)));
   addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
   matchMedia("(min-width: 1200px)").addEventListener("change", e => { if (e.matches) setMenu(false); });
 
   /* ---------- Toast ---------- */
-  const toast = msg => {
+  function toast(msg) {
     const t = $("#toast");
     t.textContent = msg; t.classList.add("show");
     clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2800);
-  };
+  }
 
   /* ---------- Reveal on scroll ---------- */
   const io = new IntersectionObserver(entries => {
@@ -187,10 +294,11 @@
       ctx.fillStyle = "rgba(255,226,184,.8)";
       ctx.font = "600 13px Mukta, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("1 बिंदु = 1,000 युवा  ·  " + fmt(shown * 1000) + " युवा", w / 2, h - 4);
+      ctx.fillText(t("dots")(fmt(shown * 1000)), w / 2, h - 4);
       if (started && p < 1) requestAnimationFrame(draw);
     };
     draw(0);
+    langHooks.push(() => { if (!started || performance.now() - t0 > 3200) draw(performance.now()); });
     new IntersectionObserver(([e], ob) => {
       if (!e.isIntersecting) return;
       ob.disconnect();
@@ -241,28 +349,23 @@
 
   /* ---------- Diya ---------- */
   const diya = $("#diya"), diyaMsg = $("#diyaMsg");
-  const msgs = [
-    "🪔 आपकी श्रद्धा का दीप प्रज्वलित हुआ। जय गुरुदेव!",
-    "🙏 आदरणीय मनीष भैया को सादर नमन!",
-    "🔥 व्यक्ति निर्माण से राष्ट्र निर्माण की साधना निरंतर चलती रहे।",
-    "🌼 राष्ट्र निर्माण के लिए युवा निर्माण।"
-  ];
-  let mi = 0;
+  let mi = -1;
+  const diyaText = () => { if (diyaMsg) diyaMsg.textContent = mi < 0 ? t("diyaPrompt") : t("diya")[mi % 4]; };
+  diyaText(); langHooks.push(diyaText);
   diya?.addEventListener("click", () => {
     diya.classList.add("lit");
-    diyaMsg.textContent = msgs[mi++ % msgs.length];
+    mi++; diyaText();
     petalShower();
     if (navigator.vibrate) navigator.vibrate(30);
   });
 
   /* ---------- Share ---------- */
-  const shareText = "🙏 प्रांतीय युवा प्रकोष्ठ, बिहार के 32वें स्थापना दिवस की हार्दिक शुभकामनाएँ!\nचार युवाओं से चार लाख युवाओं तक – व्यक्ति निर्माण से राष्ट्र निर्माण की साधना।\nआदरणीय मनीष भैया को सादर नमन 🙏\n";
   async function sharePage() {
     const url = location.protocol.startsWith("http") ? location.origin + location.pathname : SITE_URL;
     if (navigator.share) {
-      try { await navigator.share({ title: document.title, text: shareText, url }); } catch (_) { /* cancelled */ }
+      try { await navigator.share({ title: document.title, text: t("share"), url }); } catch (_) { /* cancelled */ }
     } else {
-      open("https://wa.me/?text=" + encodeURIComponent(shareText + url), "_blank", "noopener");
+      open("https://wa.me/?text=" + encodeURIComponent(t("share") + url), "_blank", "noopener");
     }
   }
   $$("[data-share]").forEach(b => b.addEventListener("click", sharePage));
@@ -270,18 +373,25 @@
   /* ---------- Typing effect ---------- */
   const typing = $("#typing");
   if (typing) {
-    const text = typing.dataset.text;
-    const chars = [...new Intl.Segmenter("hi", { granularity: "grapheme" }).segment(text)].map(s => s.segment);
+    let timer = 0, begun = false;
+    const run = () => {
+      const text = typing.dataset.text;
+      clearInterval(timer); typing.classList.remove("finished");
+      if (reduceMotion) { typing.textContent = text; typing.classList.add("finished"); return; }
+      const chars = typeof Intl.Segmenter === "function"
+        ? [...new Intl.Segmenter(lang, { granularity: "grapheme" }).segment(text)].map(s => s.segment)
+        : [...text];
+      let i = 0;
+      timer = setInterval(() => {
+        typing.textContent = chars.slice(0, ++i).join("");
+        if (i >= chars.length) { clearInterval(timer); setTimeout(() => typing.classList.add("finished"), 1500); }
+      }, 70);
+    };
     new IntersectionObserver(([e], ob) => {
       if (!e.isIntersecting) return;
-      ob.disconnect();
-      if (reduceMotion) { typing.textContent = text; typing.classList.add("finished"); return; }
-      let i = 0;
-      const t = setInterval(() => {
-        typing.textContent = chars.slice(0, ++i).join("");
-        if (i >= chars.length) { clearInterval(t); setTimeout(() => typing.classList.add("finished"), 1500); }
-      }, 70);
+      ob.disconnect(); begun = true; run();
     }, { threshold: 0.6 }).observe(typing);
+    langHooks.push(() => { if (begun) run(); });
   }
 
   /* ---------- Greeting card generator ---------- */
@@ -317,7 +427,10 @@
     return y + lines.length * lh;
   }
 
+  let lastCard = null;
   async function drawCard(name, place) {
+    lastCard = [name, place];
+    const C = t("card");
     const { logo, face } = await getAssets();
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height, cx = W / 2;
@@ -356,7 +469,7 @@
     }
 
     ctx.fillStyle = "#ffe9cf"; ctx.font = '700 44px "Mukta", sans-serif';
-    ctx.fillText("प्रांतीय युवा प्रकोष्ठ, बिहार", cx, 300);
+    ctx.fillText(C.org, cx, 300);
 
     // 32
     const gold = ctx.createLinearGradient(0, 330, 0, 520);
@@ -365,13 +478,13 @@
     ctx.font = '230px "Rozha One", serif';
     ctx.fillText("32", cx - 40, 510);
     ctx.font = '80px "Rozha One", serif'; ctx.textAlign = "left";
-    ctx.fillText("वाँ", cx + 115, 405);
+    ctx.fillText(C.suf, cx + 115, 405);
     ctx.shadowBlur = 0; ctx.textAlign = "center";
 
     ctx.fillStyle = "#fff"; ctx.font = '64px "Rozha One", serif';
-    ctx.fillText("स्थापना दिवस", cx, 600);
+    ctx.fillText(C.day, cx, 600);
     ctx.fillStyle = "#f7c548"; ctx.font = '600 34px "Mukta", sans-serif';
-    ctx.fillText("— 22 दिसंबर 1995 —", cx, 652);
+    ctx.fillText(C.date, cx, 652);
 
     // Face
     const fy = 790, fr = 105;
@@ -382,9 +495,9 @@
     }
 
     // Message
-    ctx.fillStyle = "#ffe9cf"; ctx.font = '38px "Tiro Devanagari Hindi", serif';
-    ctx.fillText("आदरणीय मनीष भैया के तप, संघर्ष एवं संकल्प को", cx, 960);
-    ctx.fillText("कोटि-कोटि नमन 🙏", cx, 1014);
+    ctx.fillStyle = "#ffe9cf"; ctx.font = "38px " + C.font;
+    ctx.fillText(C.m1, cx, 960);
+    ctx.fillText(C.m2, cx, 1014);
     let y = 1068;
 
     // Name
@@ -392,15 +505,15 @@
     const plate = 110;
     ctx.beginPath(); ctx.roundRect(110, y + 10, W - 220, plate, 24); ctx.fill();
     ctx.fillStyle = "#f7c548"; ctx.font = '600 28px "Mukta", sans-serif';
-    ctx.fillText("शुभकामनाओं सहित", cx, y + 48);
+    ctx.fillText(C.wish, cx, y + 48);
     ctx.fillStyle = "#fff"; ctx.font = '50px "Rozha One", serif';
-    const who = name + (place ? ", " + place : "");
+    const who = (name || C.you) + (place ? ", " + place : "");
     let fs = 50; while (ctx.measureText(who).width > W - 280 && fs > 28) { fs -= 2; ctx.font = fs + 'px "Rozha One", serif'; }
     ctx.fillText(who, cx, y + 102);
 
     // Footer
     ctx.fillStyle = "#f7c548"; ctx.font = '700 32px "Mukta", sans-serif';
-    ctx.fillText("व्यक्ति निर्माण से राष्ट्र निर्माण की साधना…", cx, H - 95);
+    ctx.fillText(C.foot, cx, H - 95);
     ctx.fillStyle = "rgba(255,233,207,.6)"; ctx.font = '400 24px "Mukta", sans-serif';
     ctx.fillText(SITE_URL.replace("https://", ""), cx, H - 60);
   }
@@ -409,7 +522,8 @@
   const fileName = () => "PYP-Bihar-32-" + ($("#nameIn").value.trim().replace(/\s+/g, "-") || "shubhkamna") + ".png";
 
   if (canvas) {
-    drawCard("आपका नाम", "");
+    drawCard("", "");
+    langHooks.push(() => lastCard && drawCard(...lastCard));
     form.addEventListener("submit", async e => {
       e.preventDefault();
       const name = $("#nameIn").value.trim(), place = $("#placeIn").value.trim();
@@ -417,7 +531,7 @@
       await drawCard(name, place);
       $("#genActions").hidden = false;
       petalShower(40);
-      toast("✨ आपका शुभकामना कार्ड तैयार है!");
+      toast(t("cardReady"));
       canvas.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
     });
 
@@ -428,7 +542,7 @@
         a.href = URL.createObjectURL(blob); a.download = fileName(); a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       } catch (_) {
-        toast("डाउनलोड के लिए साइट को वेब सर्वर से खोलें");
+        toast(t("cardServe"));
       }
     });
 
@@ -437,10 +551,10 @@
         const blob = await cardBlob();
         const file = new File([blob], fileName(), { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], text: shareText + SITE_URL });
+          await navigator.share({ files: [file], text: t("share") + SITE_URL });
         } else {
           $("#dlCard").click();
-          toast("कार्ड डाउनलोड हुआ – अब इसे WhatsApp पर साझा करें 🙏");
+          toast(t("cardShared"));
         }
       } catch (_) { /* cancelled */ }
     });
@@ -522,99 +636,122 @@
     }, { passive: true });
   }
 
-  /* ---------- Sunday seminar: next session countdown + calendar ---------- */
-  const SESSIONS = [
-    { key: "morning", label: "प्रातः सत्र", start: 8 * 60, end: 10 * 60, time: "सुबह 8:00 – 10:00" },
-    { key: "evening", label: "सायं सत्र", start: 16 * 60, end: 18 * 60, time: "शाम 4:00 – 6:00" }
-  ];
+  /* ---------- Sunday seminar: seasonal timings, next-session countdown, calendar ---------- */
+  // Evening session moves with the season. Change SUMMER_MONTHS if the official schedule changes.
+  const SUMMER_MONTHS = [4, 5, 6, 7, 8, 9];                  // April–September → 5:00–7:00 PM
+  const WINTER_MONTHS = [10, 11, 12, 1, 2, 3];               // October–March  → 4:00–6:00 PM
   const IST = 330 * 60000;                                   // UTC+5:30
   const VENUE = "Gayatri Shaktipeeth, Housing Board Colony, Kankarbagh, Patrakar Nagar, Patna, Bihar 800020";
   const istNow = () => new Date(Date.now() + IST);           // read with getUTC*()
-  // UTC timestamp of a given IST day (yyyy, m, d) + minutes
   const istToUtc = (y, m, d, min) => Date.UTC(y, m, d, 0, min) - IST;
+  const isSummer = m0 => SUMMER_MONTHS.includes(m0 + 1);     // m0 = 0-based month
+  const sessionsOn = (y, m0, d) => {
+    const sum = isSummer(m0);
+    return [
+      { key: "morning", start: 8 * 60, end: 10 * 60 },
+      { key: "evening", start: (sum ? 17 : 16) * 60, end: (sum ? 19 : 18) * 60, summer: sum }
+    ].map(s => ({ ...s, st: istToUtc(y, m0, d, s.start), en: istToUtc(y, m0, d, s.end) }));
+  };
+  const pad = v => String(v).padStart(2, "0");
+  const h12 = min => ((Math.floor(min / 60) + 11) % 12 + 1) + ":" + pad(min % 60);
+  const timeText = s => lang === "hi"
+    ? (s.start < 720 ? "सुबह " : "शाम ") + h12(s.start) + " – " + h12(s.end)
+    : h12(s.start) + " – " + h12(s.end) + (s.end <= 720 ? " AM" : " PM");
+  const label = s => t(s.key);
 
-  function nextSessions() {
+  // upcoming Sunday sessions (ends in the future), searching `days` ahead
+  function upcoming(days = 7, filter = () => true) {
     const n = istNow(), out = [];
-    for (let add = 0; add <= 7 && out.length < 2; add++) {
+    for (let add = 0; add <= days; add++) {
       const d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + add));
       if (d.getUTCDay() !== 0) continue;                     // Sunday only
-      SESSIONS.forEach(s => {
-        const st = istToUtc(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), s.start);
-        const en = istToUtc(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), s.end);
-        if (en > Date.now()) out.push({ ...s, st, en });
-      });
+      sessionsOn(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
+        .forEach(s => { if (s.en > Date.now() && filter(s)) out.push(s); });
     }
     return out;
   }
+  const nextSessions = () => upcoming(7);
 
   const nextLive = $("#nextLive");
   if (nextLive) {
-    const dateFmt = new Intl.DateTimeFormat("hi-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
-    const pad = v => String(v).padStart(2, "0");
+    let dateFmt;
+    const setFmt = () => { dateFmt = new Intl.DateTimeFormat(t("locale"), { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }); };
+    setFmt();
     const tickNext = () => {
       const s = nextSessions()[0];
       if (!s) return;
       const now = Date.now();
       if (now >= s.st) {
         nextLive.classList.add("live");
-        $("#nextLabel").textContent = "अभी चल रहा है:";
-        $("#nextWhen").textContent = s.label + " (" + s.time + ")";
-        $("#nextCd").textContent = "गायत्री शक्तिपीठ, कंकड़बाग";
+        $("#nextLabel").textContent = t("live");
+        $("#nextWhen").textContent = label(s) + " (" + timeText(s) + ")";
+        $("#nextCd").textContent = t("liveAt");
       } else {
         nextLive.classList.remove("live");
-        let t = Math.floor((s.st - now) / 1000);
-        const d = Math.floor(t / 86400); t -= d * 86400;
-        const h = Math.floor(t / 3600); t -= h * 3600;
-        const m = Math.floor(t / 60), sec = t - m * 60;
-        $("#nextLabel").textContent = "अगला सत्र:";
-        $("#nextWhen").textContent = dateFmt.format(s.st) + ", " + s.time;
-        $("#nextCd").textContent = (d ? d + " दिन " : "") + pad(h) + ":" + pad(m) + ":" + pad(sec);
+        let sec = Math.floor((s.st - now) / 1000);
+        const d = Math.floor(sec / 86400); sec -= d * 86400;
+        const h = Math.floor(sec / 3600); sec -= h * 3600;
+        const m = Math.floor(sec / 60); sec -= m * 60;
+        $("#nextLabel").textContent = t("next");
+        $("#nextWhen").textContent = dateFmt.format(s.st) + ", " + timeText(s);
+        $("#nextCd").textContent = (d ? t("days")(d) : "") + pad(h) + ":" + pad(m) + ":" + pad(sec);
       }
     };
     tickNext(); setInterval(tickNext, 1000);
 
-    // Google Calendar links (weekly, every Sunday)
-    const gcalStamp = ms => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-    const firstOf = key => nextSessions().concat(
-      // fallback: compute from next week if today's sessions are done
-      []).find(s => s.key === key) || nextSessions()[0];
-    $$(".s-cal").forEach(a => {
-      const s = firstOf(a.dataset.cal);
+    // evening card shows this season's time
+    const eve = () => upcoming(7, s => s.key === "evening")[0];
+    const eveTime = $("#eveTime");
+    const showEve = () => { const s = eve(); if (eveTime && s) eveTime.textContent = timeText(s); };
+
+    // Google Calendar links: weekly on Sunday; evening limited to the current season's months
+    const stamp = ms => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const rule = s => "RRULE:FREQ=WEEKLY;BYDAY=SU" + (s.key === "evening" ? ";BYMONTH=" + (s.summer ? SUMMER_MONTHS : WINTER_MONTHS).join(",") : "");
+    const calLinks = () => $$(".s-cal").forEach(a => {
+      const s = upcoming(7, x => x.key === a.dataset.cal)[0];
       if (!s) return;
       const q = new URLSearchParams({
         action: "TEMPLATE",
-        text: "संडे मोटिवेशनल सेमिनार – PYP Bihar (" + s.label + ")",
-        dates: gcalStamp(s.st) + "/" + gcalStamp(s.en),
-        recur: "RRULE:FREQ=WEEKLY;BYDAY=SU",
+        text: t("calTitle")(label(s)),
+        dates: stamp(s.st) + "/" + stamp(s.en),
+        recur: rule(s),
         location: VENUE,
-        details: "प्रांतीय युवा प्रकोष्ठ, बिहार – हर रविवार " + s.time + "\nhttps://pypbihar.mrcodeyogi.in/#sunday-seminar"
+        details: t("calDetails")(timeText(s)) + "\n" + SITE_URL + "/#sunday-seminar"
       });
       a.href = "https://calendar.google.com/calendar/render?" + q.toString();
     });
+    const refresh = () => { setFmt(); tickNext(); showEve(); calLinks(); };
+    refresh(); langHooks.push(refresh);
 
-    // .ics with both weekly sessions (iPhone / Outlook)
+    // .ics with morning + both seasonal evening sessions (iPhone / Outlook)
     $("#icsBtn")?.addEventListener("click", () => {
-      const stamp = ms => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-      const ss = SESSIONS.map(k => firstOf(k.key)).filter(Boolean);
-      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//pypbihar.mrcodeyogi.in//Sunday Seminar//HI", "CALSCALE:GREGORIAN"];
-      ss.forEach(s => lines.push(
-        "BEGIN:VEVENT",
-        "UID:pyp-sunday-" + s.key + "@pypbihar.mrcodeyogi.in",
-        "DTSTAMP:" + stamp(Date.now()),
-        "DTSTART:" + stamp(s.st),
-        "DTEND:" + stamp(s.en),
-        "RRULE:FREQ=WEEKLY;BYDAY=SU",
-        "SUMMARY:संडे मोटिवेशनल सेमिनार – PYP Bihar (" + s.label + ")",
-        "LOCATION:" + VENUE.replace(/,/g, "\\,"),
-        "URL:https://pypbihar.mrcodeyogi.in/#sunday-seminar",
-        "BEGIN:VALARM", "TRIGGER:-PT60M", "ACTION:DISPLAY", "DESCRIPTION:सेमिनार 1 घंटे में", "END:VALARM",
-        "END:VEVENT"));
+      const evs = [
+        upcoming(7, s => s.key === "morning")[0],
+        upcoming(370, s => s.key === "evening" && !s.summer)[0],
+        upcoming(370, s => s.key === "evening" && s.summer)[0]
+      ].filter(Boolean);
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//pypbihar.mrcodeyogi.in//Sunday Seminar//EN", "CALSCALE:GREGORIAN"];
+      evs.forEach(s => {
+        const name = label(s) + (s.key === "evening" ? ", " + t(s.summer ? "summer" : "winter") : "");
+        lines.push(
+          "BEGIN:VEVENT",
+          "UID:pyp-sunday-" + s.key + (s.key === "evening" ? (s.summer ? "-summer" : "-winter") : "") + "@pypbihar.mrcodeyogi.in",
+          "DTSTAMP:" + stamp(Date.now()),
+          "DTSTART:" + stamp(s.st),
+          "DTEND:" + stamp(s.en),
+          rule(s),
+          "SUMMARY:" + t("calTitle")(name),
+          "LOCATION:" + VENUE.replace(/,/g, "\\,"),
+          "URL:" + SITE_URL + "/#sunday-seminar",
+          "BEGIN:VALARM", "TRIGGER:-PT60M", "ACTION:DISPLAY", "DESCRIPTION:" + t("alarm"), "END:VALARM",
+          "END:VEVENT");
+      });
       lines.push("END:VCALENDAR");
       const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = "PYP-Bihar-Sunday-Seminar.ics"; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      toast("📅 कैलेंडर फ़ाइल डाउनलोड हुई – खोलकर जोड़ें");
+      toast(t("icsToast"));
     });
   }
 })();
